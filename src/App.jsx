@@ -163,6 +163,20 @@ export default function App() {
     return protectExtension ? baseName + extension : baseName;
   };
 
+  // 拡張子保護を考慮して、ファイル名全体から最終名を作る関数
+  const generateFinalName = (fullName, validIndex = 0) => {
+    if (!protectExtension) {
+      return generateNewName(fullName, validIndex);
+    }
+    const dotIndex = fullName.lastIndexOf(".");
+    if (dotIndex <= 0) {
+      return generateNewName(fullName, validIndex);
+    }
+    const baseName = fullName.slice(0, dotIndex);
+    const extension = fullName.slice(dotIndex);
+    return generateNewName(baseName, validIndex) + extension;
+  };
+
   // すべてのチェックをON/OFF切り替えるトグル関数
   const handleToggleAllCheck = () => {
     const allChecked = files.every((file) => file.isChecked);
@@ -335,7 +349,7 @@ export default function App() {
                     handleTemporaryRename({
                       files,
                       setFiles,
-                      generateNewName,
+                      generateNewName: generateFinalName,
                       setStartPos,
                       setEndPos,
                       setReplaceStr,
@@ -545,6 +559,7 @@ export default function App() {
               //? 編集可能状態 ＝＞ 個別に編集した名前 がなければ ルール適応後の名前
               //? ※generateNewNameは、ルールの数字が入っていない時は渡されたruleTargetNameがそのまま返される
 
+              // inputが変化するたびにcustomNameから拡張子を取り除く関数
               const stripExtension = (name, ext) =>
                 protectExtension && ext && name.endsWith(ext)
                   ? name.slice(0, -ext.length)
@@ -626,7 +641,7 @@ export default function App() {
               handleRenameExecute({
                 files,
                 setFiles,
-                generateNewName,
+                generateNewName: generateFinalName,
                 setStartPos,
                 setEndPos,
                 setReplaceStr,

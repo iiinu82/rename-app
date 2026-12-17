@@ -208,6 +208,22 @@ export default function App() {
     setterFunction(num.toString());
   };
 
+  // ファイル名に使えない文字のチェック
+  const INVALID_CHARS = /[\\/:*?"<>|]/;
+  const hasInvalidChars = (str) => INVALID_CHARS.test(str || "");
+
+  // 今のモードの入力欄に使えない文字が入っているか
+  const activeInputInvalid =
+    (activeMode === "replace" && hasInvalidChars(replaceStr)) ||
+    (activeMode === "insert" && hasInvalidChars(insertStr));
+
+  // 右側の個別編集欄に使えない文字が入っているか
+  const customNameInvalid = files.some(
+    (file) => file.isChecked && hasInvalidChars(file.customName),
+  );
+
+  const hasInvalidInput = activeInputInvalid || customNameInvalid;
+
   // ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
   return (
@@ -366,6 +382,7 @@ export default function App() {
                     })
                   }
                   className="tempRenameBtn"
+                  disabled={hasInvalidInput}
                   title="現在のプレビュー結果を次のベース名として確定し、入力をリセットします"
                 >
                   変更を一旦保存する
@@ -394,7 +411,7 @@ export default function App() {
                 <span>文字分を、</span>
                 <input
                   type="text"
-                  className="replaceInput"
+                  className={`replaceInput ${hasInvalidChars(replaceStr) ? "invalidInput" : ""}`}
                   value={replaceStr}
                   onChange={(e) => setReplaceStr(e.target.value)}
                   placeholder="置き換える文字"
@@ -418,7 +435,7 @@ export default function App() {
                 <span>文字目の前に、</span>
                 <input
                   type="text"
-                  className="replaceInput"
+                  className={`replaceInput ${hasInvalidChars(insertStr) ? "invalidInput" : ""}`}
                   value={insertStr}
                   onChange={(e) => setInsertStr(e.target.value)}
                   placeholder="追加する文字"
@@ -500,6 +517,11 @@ export default function App() {
                 />
                 <span>文字分を入れ替える</span>
               </div>
+            )}
+            {hasInvalidInput && (
+              <p className="invalidWarning">
+                {'\\ / : * ? " < > | はファイル名に使えません'}
+              </p>
             )}
           </div>
 
@@ -609,7 +631,7 @@ export default function App() {
                   <div className="previewCell edit-cell">
                     <input
                       type="text"
-                      className="editInput"
+                      className={`editInput ${hasInvalidChars(currentPreview) ? "invalidInput" : ""}`}
                       value={currentPreview}
                       disabled={!file.isChecked}
                       onChange={(e) => {
@@ -637,6 +659,7 @@ export default function App() {
           {/* 🚀 実行ボタン */}
           <button
             className="executeBtn"
+            disabled={hasInvalidInput}
             onClick={() =>
               handleRenameExecute({
                 files,

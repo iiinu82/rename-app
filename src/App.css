@@ -535,3 +535,19 @@ footer {
 .closeBtn:hover {
   background-color: #374151;
 }
+
+.invalidInput {
+  border: 2px solid red !important;
+  outline: none;
+}
+
+.invalidWarning {
+  color: red;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
